@@ -1,0 +1,24 @@
+# Auto detect text files and normalize line endings
+* text=auto
+
+# Windows scripts and C# sources require CRLF on Windows
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.vbs text eol=crlf
+*.ps1 text eol=crlf
+*.cs text eol=crlf
+*.manifest text eol=crlf
+
+# Markdown, YAML and git config use LF/auto cleanly
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# Binary assets
+*.bin binary
+*.exe binary
+*.dll binary
+*.ico binary
+*.png binary
+*.jpg binary
+*.zip binary

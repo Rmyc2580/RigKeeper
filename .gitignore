@@ -1,0 +1,51 @@
+# ==========================================================
+# RigKeeper — Privacy, Local Logs & Build Artifacts Ignore
+# ==========================================================
+
+# Runtime logs, local settings, API keys & hardware snapshots (NEVER COMMIT)
+/logs/
+logs/
+ai_settings.json
+config.json
+disk_health_history.json
+hardware_profile.json
+live_state*.json
+*.log
+
+# Personal machine reports & internal verification dumps
+PC_Hardware_BIOS_Profile_*.txt
+硬件配置与实测档案.md
+/Codex/
+/打包双版本.ps1
+/启用GPU热点硬件直读.cmd
+
+# Avoid duplicate installer binary at repo root (tracked once under tools/PawnIO_setup.exe)
+/PawnIO_setup.exe
+
+# Compiled binaries & release archives (publish via GitHub Releases instead)
+/dist/
+/dist_universal/
+/dist_dedicated/
+*.zip
+*.7z
+*.rar
+
+# .NET / Visual Studio / Editor temporary files
+[Bb]in/
+[Oo]bj/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.pdb
+*.tmp
+*.bak
+
+# OS metadata
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/

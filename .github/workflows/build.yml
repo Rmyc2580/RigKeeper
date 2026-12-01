@@ -1,0 +1,70 @@
+name: Build & Release RigKeeper
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-universal:
+    name: Build Universal Edition (Windows x64)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile RigKeeper (Universal Edition - Default)
+        shell: pwsh
+        run: |
+          & ".\编译RigKeeper.cmd" universal
+          if ($LASTEXITCODE -ne 0) { throw "Universal build failed ($LASTEXITCODE)" }
+
+      - name: Compile RigKeeper (Dedicated Edition - Syntax & Regression Check)
+        shell: pwsh
+        run: |
+          & ".\编译RigKeeper.cmd" dedicated
+          if ($LASTEXITCODE -ne 0) { throw "Dedicated build failed ($LASTEXITCODE)" }
+
+      - name: Run Automated Self-Test
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath ".\dist\RigKeeper.exe" -ArgumentList "--self-test" -Wait -PassThru
+          Write-Host "Self-test exit code: $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) {
+            throw "RigKeeper --self-test failed with exit code $($p.ExitCode)"
+          }
+
+      - name: Package Portable Release Zip
+        shell: pwsh
+        run: |
+          $ver = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}" } else { "v6.0" }
+          .\打包发布版.ps1 -Edition Universal -Version $ver
+          $zip = Get-ChildItem -Path ".\RigKeeper_Universal_*.zip" | Select-Object -First 1
+          $hash = (Get-FileHash -Path $zip.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $($zip.Name)" | Out-File -FilePath ".\SHA256SUMS.txt" -Encoding ascii
+          Get-Content ".\SHA256SUMS.txt"
+
+      - name: Upload Portable Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RigKeeper-Universal-Portable
+          path: |
+            RigKeeper_Universal_*.zip
+            SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Publish GitHub Release (on version tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            RigKeeper_Universal_*.zip
+            SHA256SUMS.txt
