@@ -570,6 +570,7 @@ namespace PulseGuard
             try { NativeInterop.SetDefaultDllDirectories(NativeInterop.LOAD_LIBRARY_SEARCH_SYSTEM32); } catch { }
 
             bool verifyMode = false;
+            bool selfTestFlag = false;
             bool dumpLiveFlag = false;
             bool triggerAiFlag = false;
             bool shutdownFlag = false;
@@ -586,6 +587,7 @@ namespace PulseGuard
                 for (int i = 0; i < args.Length; i++)
                 {
                     if (string.Equals(args[i], "--verify", StringComparison.OrdinalIgnoreCase)) verifyMode = true;
+                    if (string.Equals(args[i], "--self-test", StringComparison.OrdinalIgnoreCase)) selfTestFlag = true;
                     if (string.Equals(args[i], "--dump-live", StringComparison.OrdinalIgnoreCase)) dumpLiveFlag = true;
                     if (string.Equals(args[i], "--run-ai", StringComparison.OrdinalIgnoreCase)) triggerAiFlag = true;
                     if (string.Equals(args[i], "--shutdown", StringComparison.OrdinalIgnoreCase)) shutdownFlag = true;
@@ -599,6 +601,12 @@ namespace PulseGuard
                 }
             }
 
+            if (selfTestFlag)
+            {
+                DashboardPayload sample = new DashboardPayload { Latest = new TelemetryPoint() };
+                bool ok = RunVerifyAiDumpGuardSelfTest() && RunWindowAndTraySelfTest(sample);
+                return ok ? 0 : 1;
+            }
             if (shutdownFlag) return SignalExistingInstanceToShutdownAndWait() ? 0 : 1;
             if (dumpLiveFlag)
             {

@@ -15,6 +15,7 @@ jobs:
   build-universal:
     name: Build Universal Edition (Windows x64)
     runs-on: windows-latest
+    timeout-minutes: 5
 
     steps:
       - name: Checkout repository
